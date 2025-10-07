@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[PMHH] Sistema de Pontuações</title>
+ <link rel="icon" href="https://i.imgur.com/nKUsYyB.png" />
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" xintegrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+::-webkit-scrollbar {
+        width: 12px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #24473c;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #2C5046;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #142520;
+      }
+
+:root {
+  font-family: 'Poppins', Inter, system-ui, sans-serif;
+  --bg: #142520;
+  --card: #0c1613;
+  --accent: #305e50;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+body {margin:0; background:var(--bg); color:var(--text); padding:24px;}
+.card {background:var(--card); padding:20px; border-radius:14px; box-shadow:0 0 20px rgba(0,0,0,0.4); max-width:850px; margin:0 auto 24px;}
+strong {font-size:1.2rem;}
+.muted {color:var(--muted); font-size:0.85rem;}
+.row {display:flex; gap:12px; align-items:center;}
+input[type=text]{padding:10px; border-radius:8px; border:1px solid #24473c; flex:1; background:#162d26; color: var(--text);}
+button {padding:10px 14px; border-radius:8px; border:0; cursor:pointer; font-weight:500; transition:.2s;}
+button:hover{opacity:.9;}
+button#startBtn{background: var(--accent); color:#fff;}
+button#pauseBtn{background:#f59e0b; color:#fff; display:none;}
+button#resumeBtn{background:#10b981; color:#fff; display:none;}
+button#stopBtn{background:#dc2626; color:#fff; display:none;}
+.timer {font-weight:700;font-size:22px;}
+.user-display {display:flex; align-items:center; gap:10px; margin-top:10px;}
+.user-display img {width:40px; height:40px; image-rendering:pixelated; border-radius:4px;}
+.card table {width:100%; border-collapse:collapse; margin-top:12px;}
+th,td {padding:10px; text-align:left; border-bottom:1px solid #24473c;}
+th {font-size:0.85rem;color:var(--muted);}
+.ranking-row {display:flex; align-items:center; gap:10px;}
+.ranking-row img {width:28px; height:40px; image-rendering: pixelated;}
+.top1 {background:linear-gradient(90deg,rgba(35,69,36,0.9),transparent);}
+.ranking-row img {
+  width: 50px;
+  height: 50px;
+  image-rendering: pixelated;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  width: 140px;  
+  height: 140px;
+  border-radius: 30%;
+  background: radial-gradient(circle, #24473c, transparent 60%); /* deixa mais concentrado */
+  z-index: 0;
+  animation: pulseGlow 2s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { transform: scale(1); opacity: 0.6; }
+  30% { transform: scale(1.4); opacity: 1; }  /* aumenta o brilho */
+  100% { transform: scale(1); opacity: 0.6; }
+}
+
+.header h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 1rem;
+  margin-top: 4px;
+}
+
+
+
+footer {
+  background: var(--card);
+  padding: 8px 12px;
+  margin-top: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+footer p {
+  margin: 2px 0;
+font-size: 12px; /* letra menor */
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+footer strong {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px; /* letra menor */
+}
+
+
+
+</style>
+</head>
+<body>
+
+    <div class="header">
+  <img src="https://i.imgur.com/hfQhKln.png" alt="Ícone">
+  <h1>Sistema de Pontuações</h1>
+  <p>Plataforma para conferência de temporização e registro.</p>
+</div>
+
+<div class="card">
+  <strong>Marcação de Presença</strong>
+
+  <div class="row" style="margin-top:12px;">
+    <input id="name" type="text" placeholder="Digite seu nickname">
+    <button id="startBtn">Iniciar</button>
+  </div>
+
+  <div id="userInfo" class="user-display hidden">
+    <img id="avatarImg" src="" alt="Avatar">
+    <span id="displayName"></span>
+  </div>
+
+  <div style="margin-top:12px;">
+    <div class="muted">Tempo atual</div>
+    <div id="timer" class="timer">00:00:00</div>
+  </div>
+
+  <div class="row" style="margin-top:12px; gap:10px;">
+    <button id="pauseBtn">Pausar</button>
+    <button id="resumeBtn">Retomar</button>
+    <button id="stopBtn">Finalizar</button>
+  </div>
+</div>
+
+<div class="card">
+  <strong>Ranking</strong>
+  <table>
+    <thead><tr><th>🏅</th><th>Usuário</th><th>Tempo</th></tr></thead>
+    <tbody id="rankingBody"><tr><td colspan="3" class="muted">Carregando...</td></tr></tbody>
+  </table>
+</div>
+
+<footer>
+  <p><i class="fas fa-code"></i> <strong>i,t</strong></p>
+  <p><i class="far fa-registered"></i> Direitos reservados à <strong>Polícia Militar do Habbo Hotel</strong></p>
+</footer>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzLFOHR4_IkMfBnfQx2przYTXornX-zpkEOD-MVY17g8yuKIYMAW_4DVcBskobXhms/exec';
+
+const nameInput = document.getElementById('name');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const stopBtn = document.getElementById('stopBtn');
+const timerEl = document.getElementById('timer');
+const userInfo = document.getElementById('userInfo');
+const avatarImg = document.getElementById('avatarImg');
+const rankingBody = document.getElementById('rankingBody');
+
+let startTs = null, pauseAccum = 0, timerInterval = null;
+let sending = false;
+
+function formatHMS(sec){
+  const h=Math.floor(sec/3600).toString().padStart(2,'0');
+  const m=Math.floor((sec%3600)/60).toString().padStart(2,'0');
+  const s=Math.floor(sec%60).toString().padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+
+function tick(){ 
+  const elapsed = startTs ? Math.floor((Date.now()-startTs)/1000)+pauseAccum : pauseAccum;
+  timerEl.textContent = formatHMS(elapsed);
+}
+
+startBtn.addEventListener('click', ()=>{
+  const name = nameInput.value.trim();
+  if(!name){ alert('Digite seu nick!'); return;}
+  avatarImg.src = `https://www.habbo.com.br/habbo-imaging/avatarimage?user=${encodeURIComponent(name)}&headonly=1&direction=2&head_direction=2&size=m`;
+  userInfo.classList.add('show'); userInfo.classList.remove('hidden');
+  startTs = Date.now(); pauseAccum = 0;
+  timerInterval = setInterval(tick,500);
+  startBtn.style.display='none';
+  pauseBtn.style.display='inline-block';
+  stopBtn.style.display='inline-block';
+  resumeBtn.style.display='none';
+});
+
+pauseBtn.addEventListener('click', ()=>{
+  pauseAccum += Math.floor((Date.now()-startTs)/1000);
+  clearInterval(timerInterval);
+  startTs = null;
+  pauseBtn.style.display='none';
+  resumeBtn.style.display='inline-block';
+});
+
+resumeBtn.addEventListener('click', ()=>{
+  startTs = Date.now();
+  timerInterval = setInterval(tick,500);
+  resumeBtn.style.display='none';
+  pauseBtn.style.display='inline-block';
+});
+
+stopBtn.addEventListener('click', async ()=>{
+  if(sending) return;
+  sending = true;
+  stopBtn.textContent = "Enviando...";
+
+  if(startTs) pauseAccum += Math.floor((Date.now()-startTs)/1000);
+  clearInterval(timerInterval);
+  startTs = null;
+
+  const userName = nameInput.value.trim();
+  const payload = {
+    action:'log',
+    name:userName,
+    date:new Date().toISOString().slice(0,10),
+    start:new Date(Date.now()-pauseAccum*1000).toISOString(),
+    end:new Date().toISOString(),
+    duration:pauseAccum
+  };
+
+  // Atualiza ranking local
+  addToLocalRanking(userName, pauseAccum);
+
+  try{
+    await fetch(SCRIPT_URL,{
+      method:'POST',
+      body: JSON.stringify(payload),
+      mode: 'no-cors'
+    });
+  } catch(e){ console.error(e); }
+
+  // Reset UI
+  timerEl.textContent='00:00:00';
+  pauseAccum=0;
+  startBtn.style.display='inline-block';
+  pauseBtn.style.display='none';
+  resumeBtn.style.display='none';
+  stopBtn.style.display='none';
+  stopBtn.textContent='Finalizar';
+  sending = false;
+  userInfo.classList.add('hidden');
+  nameInput.value='';
+
+  loadRanking();
+});
+
+// Ranking
+async function loadRanking(){
+  rankingBody.innerHTML='<tr><td colspan="3" class="muted">Carregando...</td></tr>';
+  try{
+    const res = await fetch(SCRIPT_URL+'?action=ranking');
+    const data = await res.json();
+    if(!Array.isArray(data) || data.length===0){
+      rankingBody.innerHTML='<tr><td colspan="3" class="muted">Nenhum registro</td></tr>';
+      return;
+    }
+    rankingBody.innerHTML = data.map((item, idx)=>{
+      const cls = idx===0?'class="top1"':'';
+      const headUrl = `https://www.habbo.com.br/habbo-imaging/avatarimage?user=${encodeURIComponent(item.name)}&headonly=1&direction=2&head_direction=2&size=m`;
+      return `<tr ${cls}><td>#${idx+1}</td><td><div class="ranking-row"><img src="${headUrl}" alt="head"> ${item.name}</div></td><td>${formatHMS(item.total_seconds)}</td></tr>`;
+    }).join('');
+  }catch(e){ console.error(e); rankingBody.innerHTML='<tr><td colspan="3" class="muted">Erro ao carregar</td></tr>';}
+}
+
+// Local ranking instantâneo
+function addToLocalRanking(name, duration){
+  const rows = Array.from(rankingBody.querySelectorAll('tr')).filter(r=>!r.querySelector('td[colspan]'));
+  const data = rows.map(r=>{
+    const tds = r.querySelectorAll('td');
+    return {name: tds[1].textContent.trim(), total_seconds: hmsToSec(tds[2].textContent)};
+  });
+  data.push({name, total_seconds: duration});
+  data.sort((a,b)=>b.total_seconds - a.total_seconds);
+  rankingBody.innerHTML = data.map((item, idx)=>{
+    const cls = idx===0?'class="top1"':'';
+   const headUrl = `https://www.habbo.com.br/habbo-imaging/avatarimage?user=${encodeURIComponent(item.name)}&action=std&direction=4&head_direction=3&img_format=png&gesture=sml&headonly=1&size=b`;
+    return `<tr ${cls}><td>#${idx+1}</td><td><div class="ranking-row"><img src="${headUrl}" alt="head"> ${item.name}</div></td><td>${formatHMS(item.total_seconds)}</td></tr>`;
+  }).join('');
+}
+
+function hmsToSec(hms){
+  const [h,m,s] = hms.split(':').map(Number);
+  return h*3600 + m*60 + s;
+}
+
+// Atualiza ranking a cada 10s
+loadRanking();
+setInterval(loadRanking,60000);
+</script>
+</body>
+</html>
